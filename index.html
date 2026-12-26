@@ -51,6 +51,7 @@ body.gira #wrap{position:fixed}
 body.deit #leg{top:auto;bottom:0;left:0;right:0;max-width:none;text-align:center;white-space:nowrap;line-height:15px;font-size:10px;padding:0}
 body.deit #game{width:min(var(--lw),calc((var(--lh) - 54px)*var(--r)))!important;padding-bottom:18px}
 body.deit #msg,body.deit #box{bottom:22px}
+body.deit .pad{bottom:24px}body.deit #dpad{left:24px}body.deit #ab{right:24px}body.deit #msg{left:110px;right:110px}
 </style>
 </head>
 <body>
@@ -704,7 +705,7 @@ function final(){tema='menu';tela_();som.vitoria();let k=0;const esc={v:0,terno:
    R('#fff4e0',140,160,24,16);R('#fff4e0',144,148,16,12);R(['#6e4526','#f4c862','#3a2418'][esc.bolo],140,158,24,5)})};
  const planear=i=>{if(i===ESCOLHAS.length)return casar();const[key,titulo_,ops]=ESCOLHAS[i];
    const mostra=()=>tela(()=>{palco();balao(key==='terno'?P:J,titulo_)},[...ops.map((o,n)=>[(esc[key]===n?'✓ ':'')+o,()=>{esc[key]=n;som.clique();if(key==='m')tocar(n);mostra()}]),['Confirmar',()=>planear(i+1),'gr']],`Escolha ${i+1} de ${ESCOLHAS.length}`);mostra()};
- const casar=()=>{let n=0;tocar(esc.m);const F=[[J,'Prometo ficar contigo, mesmo que fales "cê".'],[P,'E eu prometo te amar todos os dias da minha vida.'],[J,'Amo-te muito. Este é o nosso lar.'],['Fim','Joana e Pedro casaram e foram muito felizes.']];
+ const casar=()=>{let n=0;tocar(esc.m);const F=[[J,'Prometo ficar contigo, mesmo que fales "cê".'],[P,'E eu prometo te amar todos os dias da minha vida.'],[J,'Amo-te muito. Este é o nosso lar.'],[P,'Obrigado por tudo que aguentou. Hoje sei que cada momento valeu a pena. Eu te amo muito.'],['Fim','Joana e Pedro casaram e foram muito felizes.']];
    const passo=()=>tela(()=>{palco();for(let i=0;i<30;i++)R(['#f2a0b0','#fff4e0','#ffd35c'][i%3],(i*53)%180,(i*37+t/2)%270,3,3);balao(...F[n])},
      n<F.length-1?[['Continuar',()=>{n++;passo()},'gr']]:[['Refazer o casamento',()=>planear(0)],['Menu',titulo,'gr']]);passo()};
  fala()}
