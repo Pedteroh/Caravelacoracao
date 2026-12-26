@@ -424,7 +424,7 @@ function monstro(volta){const max=6;let hp=ck.mon||max,vida=save.inv.casco?5:4,x
  cena({a:atirar,b:atirar,up(){f++;if(inv)inv--;if(dano)dano--;
    x=Math.max(30,Math.min(W-30,x+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*3.6));const furia=hp<4;
    if(f%Math.round((furia?65:90)/D())===0){ataques.push({k:'tent',x,t:50});if(furia)ataques.push({k:'tent',x:x<W/2?x+90:x-90,t:70})}
-   if(f%Math.round((furia?18:28)/D())===0)ataques.push({k:'tinta',x:Math.random()<.35?x:rnd(30,W-30),y:80});
+   if(f%Math.round((furia?75:110)/D())===0)ataques.push({k:'tinta',x:Math.random()<.35?x:rnd(30,W-30),y:80});
    if(f%80===10&&!municao&&!barris.length)barris.push({x:Math.max(40,Math.min(W-40,x+rnd(-140,140))),y:90});
    const fere=()=>{if(!inv){vida--;inv=70;som.dano()}};
    for(const a of ataques){if(a.k==='tinta'){a.y+=2.2*D();if(Math.hypot(a.x-x,a.y-232)<16){a.fim=1;fere()}else if(a.y>H)a.fim=1}else{a.t--;if(a.t<=0&&a.t>-18&&Math.abs(a.x-x)<20)fere();if(a.t<=-18)a.fim=1}}
@@ -510,8 +510,8 @@ function plataformas(o){let d=0,y=0,vy=0,chao=true,vida=3,inv=0,pos=60,graca=0,p
  while(pos<o.meta*3){const last=P[P.length-1],q=o.rio?0:Math.min(1,pos/o.meta),a=last.b+rnd(30+22*q,o.vao*D()),b=a+rnd(o.min,o.min+80-45*q);P.push({a,b,h:o.rio?pick([0,18,-14,8]):0,g:o.rio&&P.length%3===0?a+(b-a)*.6:0});pos=b}
  const I=P.slice(1).map((p,i)=>({x:(p.a+p.b)/2,h:p.h+(i%2?48:16),k:K[i%2]}));const em=x=>P.find(p=>x>p.a-4&&x<p.b+4);let atual=P[0];
  const pular=()=>{pedido=8};const segura=()=>held['PULAR']||keys.ArrowUp||(toque&&(!o.rio||toque.sx>=90));
- const reset=()=>{vida--;inv=60;f=0;som.dano();const i=Math.max(0,P.findIndex(p=>p.b>d+50));const p=P[i];d=p.a-40;y=p.h;vy=0;chao=true};
- const kk=o.rio?'rj':'ponte';if(ck[kk]){n=ck[kk].n;const p=P.find(p=>p.b>ck[kk].d+50);d=p.a-40;y=p.h}
+ const reset=()=>{vida--;inv=60;f=0;som.dano();const i=Math.max(0,P.findIndex(p=>p.b>d+50));const p=P[i];p.g=0;d=p.a-40;y=p.h;vy=0;chao=true};
+ const kk=o.rio?'rj':'ponte';if(ck[kk]){n=ck[kk].n;const p=P.find(p=>p.b>ck[kk].d+50);p.g=0;d=p.a-40;y=p.h}
  cena({ud:k=>k<0&&pular(),tap(x){if(!o.rio||x>=90)pular()},up(){if(inv)inv--;if(chao)graca=7;else if(graca)graca--;if(pedido){pedido--;if(graca){vy=o.rio?5.2:6.4;chao=false;graca=0;pedido=0;som.pulo()}}const devagar=(o.rio&&toque&&toque.sx<90)||keys.ArrowDown;const v=(o.rio?(devagar?1.1:2.8):2+Math.min(2.2,++f/1000))*D();d+=v;
    if(!ck[kk]&&d>o.meta/2){ck[kk]={d,n};say('Ponto de retorno salvo!')}
    const p=em(d+50);
