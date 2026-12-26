@@ -319,19 +319,20 @@ function diaForno(nv){let bons=0,vida=4,gv=null,espera=200;const meta=14;const n
   draw(){fundo('DIA 3: OS FORNOS');meio(()=>{F.forEach((o,k)=>{const x=k*60+6+(k-1)*(W>200?100:0);R('#6b6b75',x,100,48,70);R('#22161f',x+6,110,36,40);R(o.c<.65?'#f7e3b0':o.c<=.86?'#e8a33c':'#4a2a1a',x+12,132,24,12);const pronto=o.c>=.65&&o.c<=.86;bar(x,86,48,o.c,o.c>.86?'#e8486b':pronto?'#4caf62':'#f08a3c',10);R('#fff4e0',x+48*.65,83,2,16);R('#fff4e0',x+48*.86,83,2,16);if(pronto){g.strokeStyle=t%16<8?'#4caf62':'#ffd35c';g.lineWidth=4;g.strokeRect(x-1,99,50,72);g.lineWidth=1}txt(pronto?'TIRE!':o.c>.86?'QUEIMA':'assando',x+24,77,pronto?'#4caf62':o.c>.86?'#e8486b':'#22161f',pronto?13:9)});
    if(gv){const{x,y}=gv,a=t%16<8?-9:6;for(const k of[-1,1])poli('#c8ccd4',[[x+k*5,y],[x+k*22,y+a],[x+k*14,y+a+7],[x+k*4,y+7]]);bola('#fff4e0',x,y+4,10,7);bola('#fff4e0',x+7,y-3,6);poli('#f08a3c',[[x+12,y-4],[x+21,y-1],[x+12,y+1]]);bola('#22161f',x+8,y-4,1.2,1.2,0)}const jx=this.sel*60+(this.sel-1)*(W>200?100:0);pessoa(JOANA,12+jx,200,3);txt('▲',30+jx,190,'#ffd35c',16)})}},
   'DIA 3: TRÊS FORNOS\n◀ ▶ escolhem o forno. Aperte A só quando aparecer TIRE! B espanta a gaivota. Tire 14 pastéis.')}
-function diaEntrega(nv){let lane=1,px=pistas()[1],d=0,f=0,vida=3,inv=0,tempo=52*60,obs=[];const meta=4200,X=pistas();
+function diaEntrega(nv){let lane=1,px=pistas()[1],d=0,f=0,vida=3,inv=0,tempo=52*60,obs=[];const meta=4200,X=pistas(),nivel=save.ent||3,chanceGato=[.15,.5,1][nivel-1];
+ const por=(l,y,k)=>{if(k!=='gato'||Math.random()<chanceGato)obs.push({l,y,k})};
  cena({lr:k=>{lane=Math.max(0,Math.min(3,lane+k))},up(){f++;px+=Math.max(-14,Math.min(14,X[lane]-px));tempo--;if(inv)inv--;const ladeira=f%600>420;const v=(ladeira?1.6:2.4+d/3000)*D();d+=v;
-    if(f%Math.round((ladeira?42:32)/D())===0&&d<meta-250){const livre=Math.random()*4|0;let a=(livre+1+(Math.random()*3|0))%4;obs.push({l:a,y:-30,k:pick(['tram','gato','tram'])});let b=(a+1)%4;if(b!==livre)obs.push({l:b,y:-55,k:pick(['gato','turista'])})}
-    obs.forEach(o=>{o.y+=v*(o.k==='tram'?1.25:1);if(o.k==='gato'&&t%50===0&&o.y<150)o.l=Math.max(0,Math.min(3,o.l+Math.sign(lane-o.l)));if(!o.hit&&Math.abs(X[o.l]-px)<19&&o.y>190&&o.y<238&&!inv){o.hit=1;inv=60;vida--;d=Math.max(0,d-150);som.dano()}});obs=obs.filter(o=>o.y<H+40);
+    if(f%Math.round((ladeira?42:32)/D())===0&&d<meta-250){const livre=Math.random()*4|0;let a=(livre+1+(Math.random()*3|0))%4;por(a,-30,pick(['tram','gato','tram']));let b=(a+1)%4;if(b!==livre)por(b,-55,pick(['gato','turista']))}
+    obs.forEach(o=>{o.y+=v*(o.k==='tram'?1.25:1);if(o.k==='gato'&&t%50===0&&o.y<150)o.l=Math.max(0,Math.min(3,o.l+(nivel===3?Math.sign(lane-o.l):nivel===2?(Math.random()<.5?-1:1):0)));if(!o.hit&&Math.abs(X[o.l]-px)<19&&o.y>190&&o.y<238&&!inv){o.hit=1;inv=60;vida--;d=Math.max(0,d-150);som.dano()}});obs=obs.filter(o=>o.y<H+40);
     hud('♥'.repeat(Math.max(0,vida))+` ${Math.ceil(tempo/60)}s`,`${Math.min(100,d/meta*100|0)}%`);
-    if(!deus&&(vida<=0||tempo<=0))return fimDia(false,d/meta*20|0,0,()=>diaEntrega(nv));if(d>=meta)fimDia(true,45,Math.max(1,vida),()=>diaEntrega(nv))},
+    if(!deus&&(vida<=0||tempo<=0)){save.ent=Math.max(1,nivel-1);return fimDia(false,d/meta*20|0,0,()=>diaEntrega(nv))}if(d>=meta)save.ent=3,fimDia(true,45,Math.max(1,vida),()=>diaEntrega(nv))},
   draw(){R('#c9b8a0',0,0,W,H);for(let y=0;y<H;y+=14)for(let x=18;x<W-18;x+=16)R('#a8957c',x+(y%28?8:0),(y+d)%H,12,3);for(const x of[0,W-14])for(let j=-1;j<5;j++){const y=j*60+d%60;R(['#f2a0b0','#ffd35c','#7ad3f0'][(j+3)%3],x,y,14,56);R('#22161f',x+4,y+14,6,12)}
    const chegada=210-(meta-d);if(chegada>-20){for(let x=14;x<W-14;x+=8)for(let j=0;j<2;j++)R((x/8+j|0)%2?'#22161f':'#fff4e0',x,chegada+j*8,8,8);txt('CHEGADA',W/2,chegada-6,'#ffd35c',14)}
    obs.forEach(o=>{const x=X[o.l],y=o.y;if(o.k==='tram'){poli('#ffd35c',[[x-15,y-26],[x+15,y-26],[x+16,y+22],[x-16,y+22]]);poli('#fff4e0',[[x-13,y-31],[x+13,y-31],[x+15,y-25],[x-15,y-25]]);for(const a of[-12,1])poli('#7ad3f0',[[x+a,y-19],[x+a+11,y-19],[x+a+11,y-3],[x+a,y-3]]);txt('28',x,y+10,'#e8486b',10);for(const a of[-9,9])bola('#fff4e0',x+a,y+17,3)}
      else if(o.k==='gato'){traco('#f08a3c',[[x+7,y+6],[x+15,y+3],[x+14+Math.sin(t/8)*3,y-7]],3);bola('#f08a3c',x,y+5,9,8);for(const a of[-1,1])poli('#f08a3c',[[x+a*9,y-7],[x+a*10,y-18],[x+a*2,y-12]]);bola('#f08a3c',x,y-6,10,8);for(const a of[-1,1]){bola('#4caf62',x+a*4,y-7,2.2,2.6,.6);bola('#22161f',x+a*4,y-7,.8,2,0);traco('#fff4e0',[[x+a*4,y-2],[x+a*14,y-3]],.4)}bola('#e8486b',x,y-3,1.5,1,0)}
      else pessoa({e:'bone',h:'#d9b04a',f:'#f6cba4',c:'#22a6a0'},x-12,y-15,2)});
    if(inv%10<5){pessoa(JOANA,px-12,200,2);spr('pastel',px-8,192,2)}if(f%600>420)txt('LADEIRA!',W/2,40,'#e8486b',14)}},
-  'DIA 4: ENTREGAS EM GUIMARÃES\nCruze a linha de chegada antes do tempo acabar. Desvie de elétricos, gatos e turistas. Nas ladeiras tudo fica lento.');
+  'DIA 4: ENTREGAS EM LISBOA\nCruze a linha de chegada antes do tempo acabar. Desvie de elétricos, gatos e turistas. Nas ladeiras tudo fica lento.');
  ctrl([],'◀ ▶ trocar de faixa')}
 
 /* FASE 2: estaleiro */
@@ -697,9 +698,10 @@ function final(){tema='menu';tela_();som.vitoria();let k=0;const esc={v:0,terno:
    tela(()=>{c==='noite'?noite():largo(c,placar);meio(()=>{q(JOANA,30,175,4);q(PEDRO,105,175,4,pede?AJOELHADO:undefined);if(pede)aliança(98,215,1.3)});balao(quem,txtF)},
     pede?[['Sim!',sim,'gr'],['Claro que sim!',sim]]:[['Continuar',()=>{k++;fala()},'gr']]);if(!pede)cur.tap=()=>{k++;fala()}};
  const sim=()=>{som.vitoria();tela(()=>{largo('estadio');meio(()=>{torcedor(JOANA,48,175,4);torcedor(PEDRO,88,175,4);spr('heart',76,135,3)});balao(J,'Sim! Mil vezes sim, meu amor!')},[['Planear o casamento',()=>planear(0),'gr']])};
- const palco=()=>{largo(['Jardim','Igreja','Fazenda'][esc.local]);meio(()=>{noiva(30,160,5,esc.v);pessoa({...PEDRO,c:['#24407a','#22222a','#c9a87a'][esc.terno],l:['#1a2c55','#141418','#a0855a'][esc.terno]},100,160,5);
-   buque(60,208,esc.fl);
-   R('#fff4e0',152,228,24,22);R('#fff4e0',156,214,16,14);R(['#6e4526','#f4c862','#3a2418'][esc.bolo],152,226,24,5)})};
+ const palco=()=>{largo(['Jardim','Igreja','Fazenda'][esc.local]);meio(()=>{R('#8a7f93',4,188,172,10);R('#d8d0e0',8,182,164,8);R('#fff4e0',14,176,152,8);R('#c92a4c',70,176,40,22);for(const x of[10,170]){R('#d8d0e0',x-3,150,6,32);bola('#ffd35c',x,146,4,5)}
+   noiva(30,96,5,esc.v);pessoa({...PEDRO,c:['#24407a','#22222a','#c9a87a'][esc.terno],l:['#1a2c55','#141418','#a0855a'][esc.terno]},100,96,5);
+   buque(60,144,esc.fl);
+   R('#fff4e0',140,160,24,16);R('#fff4e0',144,148,16,12);R(['#6e4526','#f4c862','#3a2418'][esc.bolo],140,158,24,5)})};
  const planear=i=>{if(i===ESCOLHAS.length)return casar();const[key,titulo_,ops]=ESCOLHAS[i];
    const mostra=()=>tela(()=>{palco();balao(key==='terno'?P:J,titulo_)},[...ops.map((o,n)=>[(esc[key]===n?'✓ ':'')+o,()=>{esc[key]=n;som.clique();if(key==='m')tocar(n);mostra()}]),['Confirmar',()=>planear(i+1),'gr']],`Escolha ${i+1} de ${ESCOLHAS.length}`);mostra()};
  const casar=()=>{let n=0;tocar(esc.m);const F=[[J,'Prometo ficar contigo, mesmo que fales "cê".'],[P,'E eu prometo te amar todos os dias da minha vida.'],[J,'Amo-te muito. Este é o nosso lar.'],['Fim','Joana e Pedro casaram e foram muito felizes.']];
